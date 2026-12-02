@@ -1,6 +1,7 @@
 #pragma once
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions>
+#include <QList>
 #include <memory>
 #include "effects/Effect.h"
 
@@ -13,6 +14,9 @@ namespace wavelab {
         explicit VisualizerWidget(QWidget *parent = nullptr);
         void setEffect(std::unique_ptr<Effect> effect);
 
+    public slots:
+        void setBands(const QList<float> &bands);
+
     protected:
         void initializeGL() override;
         void resizeGL(int w, int h) override;
@@ -20,6 +24,7 @@ namespace wavelab {
 
     private:
         std::unique_ptr<Effect> m_effect;
+        QList<float> m_bands;
     };
 
 }

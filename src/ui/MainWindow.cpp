@@ -1,6 +1,7 @@
 #include "ui/MainWindow.h"
 #include "ui/VisualizerWidget.h"
 #include "audio/LoopbackCapture.h"
+#include "dsp/SpectrumAnalyzer.h"
 
 #include <QMessageBox>
 #include <QProgressBar>
@@ -13,7 +14,8 @@ namespace wavelab {
 
     MainWindow::MainWindow(QWidget *parent)
         : QMainWindow(parent), m_visualizer(new VisualizerWidget(this)),
-          m_capture(new LoopbackCapture(this)), m_levelBar(new QProgressBar(this)),
+          m_capture(new LoopbackCapture(this)), m_analyzer(new SpectrumAnalyzer(2048, 32, this)),
+          m_levelBar(new QProgressBar(this)),
           m_toggleButton(new QPushButton("Start capture", this))
     {
         setWindowTitle("WaveLab");
@@ -32,17 +34,21 @@ namespace wavelab {
         connect(m_toggleButton, &QPushButton::clicked, this, &MainWindow::toggleCapture);
         connect(m_capture, &AudioCapture::samplesReady, this, &MainWindow::onSamples);
         connect(m_capture, &AudioCapture::errorOccurred, this, &MainWindow::onCaptureError);
+        connect(m_capture, &AudioCapture::samplesReady, m_analyzer, &SpectrumAnalyzer::addSamples);
+        connect(m_analyzer, &SpectrumAnalyzer::bandsReady, m_visualizer, &VisualizerWidget::setBands);
     }
 
     void MainWindow::toggleCapture(){
 
         if(m_capture->isRunning()){
             m_capture->stop();
-            m_toggleButton->setText("Start Capture");
+            m_toggleButton->setText("Start capture");
             m_level = 0.0f;
             m_levelBar->setValue(0);
+            m_analyzer->reset();
         }
         else if (m_capture->start()) {
+            m_analyzer->setSampleRate(m_capture->sampleRate());
             m_toggleButton->setText("Stop capture");
         }
     }

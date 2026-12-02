@@ -9,6 +9,7 @@ namespace wavelab {
 
     class VisualizerWidget;
     class AudioCapture;
+    class SpectrumAnalyzer;
 
     class MainWindow : public QMainWindow
     {
@@ -24,6 +25,7 @@ namespace wavelab {
     private:
         VisualizerWidget *m_visualizer;
         AudioCapture *m_capture;
+        SpectrumAnalyzer *m_analyzer;
         QProgressBar *m_levelBar;
         QPushButton *m_toggleButton;
         float m_level = 0.0f;

@@ -13,6 +13,12 @@ namespace wavelab {
         update();
     }
 
+    void VisualizerWidget::setBands(const QList<float> &bands)
+    {
+        m_bands = bands;
+        update();
+    }
+
     void VisualizerWidget::initializeGL()
     {
         initializeOpenGLFunctions();
@@ -27,5 +33,7 @@ namespace wavelab {
     void VisualizerWidget::paintGL()
     {
         glClear(GL_COLOR_BUFFER_BIT);
+        if (m_effect)
+            m_effect->render(m_bands);
     }
 }
