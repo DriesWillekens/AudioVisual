@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QList>
+#include <QString>
 
 namespace wavelab {
 
@@ -18,5 +19,6 @@ namespace wavelab {
 
     signals:
         void samplesReady(const QList<float> &samples);
+        void errorOccurred(const QString &message);
     };
 }

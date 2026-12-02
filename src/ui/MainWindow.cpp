@@ -1,14 +1,71 @@
 #include "ui/MainWindow.h"
 #include "ui/VisualizerWidget.h"
+#include "audio/LoopbackCapture.h"
+
+#include <QMessageBox>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
 
 namespace wavelab {
 
     MainWindow::MainWindow(QWidget *parent)
-        : QMainWindow(parent), m_visualizer(new VisualizerWidget(this))
+        : QMainWindow(parent), m_visualizer(new VisualizerWidget(this)),
+          m_capture(new LoopbackCapture(this)), m_levelBar(new QProgressBar(this)),
+          m_toggleButton(new QPushButton("Start capture", this))
     {
         setWindowTitle("WaveLab");
         resize(1000, 600);
-        setCentralWidget(m_visualizer);
+
+        m_levelBar->setRange(0,100);
+        m_levelBar->setTextVisible(false);
+
+        auto *central = new QWidget(this);
+        auto *layout = new QVBoxLayout(central);
+        layout->addWidget(m_visualizer, 1);
+        layout->addWidget(m_levelBar);
+        layout->addWidget(m_toggleButton);
+        setCentralWidget(central);
+
+        connect(m_toggleButton, &QPushButton::clicked, this, &MainWindow::toggleCapture);
+        connect(m_capture, &AudioCapture::samplesReady, this, &MainWindow::onSamples);
+        connect(m_capture, &AudioCapture::errorOccurred, this, &MainWindow::onCaptureError);
+    }
+
+    void MainWindow::toggleCapture(){
+
+        if(m_capture->isRunning()){
+            m_capture->stop();
+            m_toggleButton->setText("Start Capture");
+            m_level = 0.0f;
+            m_levelBar->setValue(0);
+        }
+        else if (m_capture->start()) {
+            m_toggleButton->setText("Stop capture");
+        }
+    }
+
+    void MainWindow::onSamples(const QList<float> &samples){
+        if (samples.isEmpty())
+            return;
+
+        // RMS-niveau omzetten naar dB en schalen van -60..0 dB naar 0..100
+        double sum = 0.0;
+        for (float s : samples)
+            sum += static_cast<double>(s) * s;
+        const double rms = std::sqrt(sum / samples.size());
+        const double db = 20.0 * std::log10(std::max(rms, 1e-6));
+        const float value = static_cast<float>(std::clamp((db + 60.0) / 60.0 * 100.0, 0.0, 100.0));
+
+        // Snel omhoog, langzaam omlaag
+        m_level = std::max(value, m_level * 0.92f);
+        m_levelBar->setValue(static_cast<int>(m_level));
+    }
+
+    void MainWindow::onCaptureError(const QString &message){
+        QMessageBox::warning(this, "WaveLab", message);
     }
 
 }

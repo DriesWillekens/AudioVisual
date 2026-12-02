@@ -1,9 +1,14 @@
 #pragma once
 #include <QMainWindow>
+#include <QList>
+
+class QProgressBar;
+class QPushButton;
 
 namespace wavelab {
 
-class VisualizerWidget;
+    class VisualizerWidget;
+    class AudioCapture;
 
     class MainWindow : public QMainWindow
     {
@@ -11,8 +16,17 @@ class VisualizerWidget;
     public:
         explicit MainWindow(QWidget *parent = nullptr);
 
+    private slots:
+        void toggleCapture();
+        void onSamples(const QList<float> &samples);
+        void onCaptureError(const QString &message);
+
     private:
         VisualizerWidget *m_visualizer;
+        AudioCapture *m_capture;
+        QProgressBar *m_levelBar;
+        QPushButton *m_toggleButton;
+        float m_level = 0.0f;
     };
 
 }

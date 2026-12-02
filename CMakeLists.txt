@@ -10,6 +10,6 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets Network NetworkAuth)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
 
 qt_add_executable(AudioVisual main.cpp ${SOURCES})
-target_include_directories(AudioVisual PRIVATE src)
+target_include_directories(AudioVisual PRIVATE src third_party/miniaudio)
 target_link_libraries(AudioVisual PRIVATE
     Qt6::Widgets Qt6::OpenGLWidgets Qt6::Network Qt6::NetworkAuth)
