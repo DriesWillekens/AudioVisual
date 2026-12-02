@@ -7,9 +7,22 @@ namespace wavelab {
     {
     }
 
+    VisualizerWidget::~VisualizerWidget()
+    {
+        // OpenGL-resources van het effect moeten opgeruimd worden terwijl de context actief is
+        makeCurrent();
+        m_effect.reset();
+        doneCurrent();
+    }
+
     void VisualizerWidget::setEffect(std::unique_ptr<Effect> effect)
     {
+        makeCurrent();
         m_effect = std::move(effect);
+        // Bestaat de context al, initialiseer dan meteen; anders gebeurt dat in initializeGL()
+        if (m_glReady && m_effect)
+            m_effect->initialize();
+        doneCurrent();
         update();
     }
 
@@ -23,6 +36,9 @@ namespace wavelab {
     {
         initializeOpenGLFunctions();
         glClearColor(0.05f, 0.05f, 0.1f, 1.0f);
+        m_glReady = true;
+        if (m_effect)
+            m_effect->initialize();
     }
 
     void VisualizerWidget::resizeGL(int w, int h)

@@ -2,6 +2,7 @@
 #include "ui/VisualizerWidget.h"
 #include "audio/LoopbackCapture.h"
 #include "dsp/SpectrumAnalyzer.h"
+#include "effects/BarsEffect.h"
 
 #include <QMessageBox>
 #include <QProgressBar>
@@ -9,6 +10,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <memory>
 
 namespace wavelab {
 
@@ -20,6 +22,8 @@ namespace wavelab {
     {
         setWindowTitle("WaveLab");
         resize(1000, 600);
+
+        m_visualizer->setEffect(std::make_unique<BarsEffect>());
 
         m_levelBar->setRange(0,100);
         m_levelBar->setTextVisible(false);

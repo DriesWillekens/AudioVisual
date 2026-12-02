@@ -12,6 +12,7 @@ namespace wavelab {
         Q_OBJECT
     public:
         explicit VisualizerWidget(QWidget *parent = nullptr);
+        ~VisualizerWidget() override;
         void setEffect(std::unique_ptr<Effect> effect);
 
     public slots:
@@ -25,6 +26,7 @@ namespace wavelab {
     private:
         std::unique_ptr<Effect> m_effect;
         QList<float> m_bands;
+        bool m_glReady = false;
     };
 
 }
