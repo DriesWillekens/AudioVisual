@@ -29,6 +29,11 @@ namespace wavelab {
         void bandsReady(const QList<float> &bands);
 
     private:
+        // Vereiste 3: 3.useful and correct encapsulation (explain why)
+        // De ringbuffer (m_buffer + m_writePos), het Hann-venster en de afgevlakte banden zijn private.
+        // Van buitenaf kan je enkel samples toevoegen (addSamples), resetten of de sample rate zetten,
+        // en setSampleRate() weigert waarden <= 0. Zo kan geen enkele andere klasse m_writePos buiten
+        // de buffer zetten of het venster overschrijven; de buffer blijft altijd in een geldige toestand.
         int m_fftSize;
         int m_bandCount;
         int m_sampleRate = 48000;

@@ -53,6 +53,11 @@ namespace wavelab {
     void VisualizerWidget::paintGL()
     {
         glClear(GL_COLOR_BUFFER_BIT);
+        // Vereiste 5: 5.useful and correct polymorphism (explain why)
+        // m_effect is een unique_ptr<Effect>; welk effect erachter zit (BarsEffect of RadialEffect)
+        // kiest de gebruiker tijdens het draaien in de combobox. Door de virtuele functie render()
+        // tekent deze ene regel altijd het juiste effect, zonder if/switch op het type. Een nieuw
+        // effect toevoegen vraagt daardoor geen enkele aanpassing in VisualizerWidget.
         if (m_effect)
             m_effect->render(m_bands);
     }

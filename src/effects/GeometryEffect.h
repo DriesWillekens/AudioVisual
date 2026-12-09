@@ -11,6 +11,12 @@ namespace wavelab {
     // Abstracte tussenklasse voor effecten die uit gekleurde driehoeken bestaan.
     // Regelt shaders, VBO en VAO; subklassen beschrijven enkel hun geometrie
     // in buildGeometry() (Template Method-pattern).
+    // Vereiste 7: 7.useful and correct base class
+    // GeometryEffect is de basisklasse van BarsEffect en RadialEffect en bevat hun gedeelde
+    // implementatie: initialize() (shaders + VBO/VAO), resize() (beeldverhouding bijhouden),
+    // render() (vertices uploaden en tekenen) en de hulpfuncties addVertex(), addQuad() en mix().
+    // De OpenGL-resources zijn private, zodat subklassen ze niet verkeerd kunnen gebruiken; ze
+    // krijgen enkel de protected hulpfuncties om hun geometrie op te bouwen.
     class GeometryEffect : public Effect
     {
     public:

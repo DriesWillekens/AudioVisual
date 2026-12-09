@@ -26,6 +26,12 @@ namespace wavelab {
         void onEffectChanged(const QString &name);
 
     private:
+        // Vereiste 6: 6.useful and correct object composition (explain why)
+        // MainWindow is opgebouwd uit de onderdelen van de app: een audiobron (m_capture), de
+        // FFT-analyse (m_analyzer), het OpenGL-scherm (m_visualizer) en de effectfabriek (m_effects).
+        // MainWindow maakt ze aan in zijn constructor en bezit ze: de QObjects krijgen 'this' als
+        // parent en worden door Qt verwijderd samen met MainWindow, m_effects is een gewone member.
+        // Elk onderdeel doet één taak; MainWindow verbindt ze enkel met signals/slots.
         VisualizerWidget *m_visualizer;
         AudioCapture *m_capture;
         SpectrumAnalyzer *m_analyzer;

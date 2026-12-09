@@ -5,6 +5,12 @@
 
 namespace wavelab {
 
+    // Vereiste 2: 2.useful and correct abstraction (explain why)
+    // AudioCapture toont enkel WAT een audiobron doet: start(), stop(), isRunning(), sampleRate()
+    // en de signal samplesReady(). HOE de samples binnenkomen (WASAPI-loopback via miniaudio,
+    // ma_device, de audio-callback op een aparte thread) zit verborgen in LoopbackCapture.
+    // MainWindow werkt daardoor met een AudioCapture* en hoeft niets van miniaudio te weten;
+    // een andere bron (microfoon, audiobestand) kan later zonder wijziging in MainWindow.
     class AudioCapture : public QObject
     {
         Q_OBJECT
