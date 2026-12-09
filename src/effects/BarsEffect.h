@@ -1,30 +1,17 @@
 #pragma once
-#include "effects/Effect.h"
-
-#include <QOpenGLBuffer>
-#include <QOpenGLShaderProgram>
-#include <QOpenGLVertexArrayObject>
-#include <vector>
+#include "effects/GeometryEffect.h"
 
 namespace wavelab {
 
     // Klassieke spectrumbalken: één balk per frequentieband,
     // met een kleurverloop dat meekleurt met de hoogte.
-    class BarsEffect : public Effect
+    class BarsEffect : public GeometryEffect
     {
     public:
         QString name() const override;
-        void initialize() override;
-        void render(const QList<float> &bands) override;
 
-    private:
-        void buildVertices(const QList<float> &bands);
-
-        QOpenGLShaderProgram m_program;
-        QOpenGLBuffer m_vbo{QOpenGLBuffer::VertexBuffer};
-        QOpenGLVertexArrayObject m_vao;
-        std::vector<float> m_vertices;  // per vertex: x, y, r, g, b
-        bool m_ready = false;
+    protected:
+        void buildGeometry(const QList<float> &bands) override;
     };
 
 }

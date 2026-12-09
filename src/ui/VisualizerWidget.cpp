@@ -20,8 +20,10 @@ namespace wavelab {
         makeCurrent();
         m_effect = std::move(effect);
         // Bestaat de context al, initialiseer dan meteen; anders gebeurt dat in initializeGL()
-        if (m_glReady && m_effect)
+        if (m_glReady && m_effect) {
             m_effect->initialize();
+            m_effect->resize(width(), height());
+        }
         doneCurrent();
         update();
     }
@@ -44,6 +46,8 @@ namespace wavelab {
     void VisualizerWidget::resizeGL(int w, int h)
     {
         glViewport(0, 0, w, h);
+        if (m_effect)
+            m_effect->resize(w, h);
     }
 
     void VisualizerWidget::paintGL()

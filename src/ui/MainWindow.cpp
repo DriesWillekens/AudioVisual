@@ -2,8 +2,10 @@
 #include "ui/VisualizerWidget.h"
 #include "audio/LoopbackCapture.h"
 #include "dsp/SpectrumAnalyzer.h"
-#include "effects/BarsEffect.h"
 
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
@@ -18,12 +20,14 @@ namespace wavelab {
         : QMainWindow(parent), m_visualizer(new VisualizerWidget(this)),
           m_capture(new LoopbackCapture(this)), m_analyzer(new SpectrumAnalyzer(2048, 32, this)),
           m_levelBar(new QProgressBar(this)),
-          m_toggleButton(new QPushButton("Start capture", this))
+          m_toggleButton(new QPushButton("Start capture", this)),
+          m_effectBox(new QComboBox(this))
     {
         setWindowTitle("WaveLab");
         resize(1000, 600);
 
-        m_visualizer->setEffect(std::make_unique<BarsEffect>());
+        m_effectBox->addItems(m_effects.names());
+        onEffectChanged(m_effectBox->currentText());
 
         m_levelBar->setRange(0,100);
         m_levelBar->setTextVisible(false);
@@ -32,10 +36,16 @@ namespace wavelab {
         auto *layout = new QVBoxLayout(central);
         layout->addWidget(m_visualizer, 1);
         layout->addWidget(m_levelBar);
-        layout->addWidget(m_toggleButton);
+        auto *controls = new QHBoxLayout;
+        controls->addWidget(new QLabel("Effect:", this));
+        controls->addWidget(m_effectBox);
+        controls->addStretch(1);
+        controls->addWidget(m_toggleButton);
+        layout->addLayout(controls);
         setCentralWidget(central);
 
         connect(m_toggleButton, &QPushButton::clicked, this, &MainWindow::toggleCapture);
+        connect(m_effectBox, &QComboBox::currentTextChanged, this, &MainWindow::onEffectChanged);
         connect(m_capture, &AudioCapture::samplesReady, this, &MainWindow::onSamples);
         connect(m_capture, &AudioCapture::errorOccurred, this, &MainWindow::onCaptureError);
         connect(m_capture, &AudioCapture::samplesReady, m_analyzer, &SpectrumAnalyzer::addSamples);
@@ -72,6 +82,11 @@ namespace wavelab {
         // Snel omhoog, langzaam omlaag
         m_level = std::max(value, m_level * 0.92f);
         m_levelBar->setValue(static_cast<int>(m_level));
+    }
+
+    void MainWindow::onEffectChanged(const QString &name){
+        if (auto effect = m_effects.create(name))
+            m_visualizer->setEffect(std::move(effect));
     }
 
     void MainWindow::onCaptureError(const QString &message){
