@@ -17,7 +17,7 @@ namespace wavelab {
 
     SpectrumAnalyzer::SpectrumAnalyzer(int fftSize, int bandCount, QObject *parent)
         : QObject(parent), m_fftSize(fftSize), m_bandCount(bandCount),
-          m_hopSize(fftSize / 4), m_buffer(static_cast<std::size_t>(fftSize), 0.0f),
+          m_hopSize(fftSize / 4), m_buffer(static_cast<std::size_t>(fftSize)),
           m_window(static_cast<std::size_t>(fftSize)), m_smoothed(bandCount, 0.0f)
     {
         if (!Fft::isPowerOfTwo(static_cast<std::size_t>(fftSize)) || bandCount <= 0)
@@ -42,8 +42,7 @@ namespace wavelab {
 
     void SpectrumAnalyzer::reset()
     {
-        std::fill(m_buffer.begin(), m_buffer.end(), 0.0f);
-        m_writePos = 0;
+        m_buffer.clear();
         m_samplesSinceLast = 0;
         m_smoothed.fill(0.0f);
         emit bandsReady(m_smoothed);
@@ -51,21 +50,15 @@ namespace wavelab {
 
     void SpectrumAnalyzer::addSamples(const QList<float> &samples)
     {
-        for (float s : samples) {
-            m_buffer[m_writePos] = s;
-            m_writePos = (m_writePos + 1) % m_buffer.size();
-        }
+        for (float s : samples)
+            m_buffer.push(s);
         m_samplesSinceLast += static_cast<int>(samples.size());
         if (m_samplesSinceLast < m_hopSize)
             return;
         m_samplesSinceLast = 0;
 
-        // Ringbuffer uitrollen naar chronologische volgorde (oudste sample eerst)
-        std::vector<float> frame(m_buffer.size());
-        for (std::size_t i = 0; i < frame.size(); ++i)
-            frame[i] = m_buffer[(m_writePos + i) % m_buffer.size()];
-
-        const QList<float> bands = computeBands(frame);
+        m_buffer.copyTo(m_frame);
+        const QList<float> bands = computeBands(m_frame);
 
         // Snel omhoog, langzaam omlaag
         for (int i = 0; i < m_bandCount; ++i)

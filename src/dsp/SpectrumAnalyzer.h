@@ -1,8 +1,8 @@
 #pragma once
 #include <QObject>
 #include <QList>
-#include <cstddef>
 #include <vector>
+#include "dsp/RingBuffer.h"
 
 namespace wavelab {
 
@@ -30,17 +30,17 @@ namespace wavelab {
 
     private:
         // Vereiste 3: 3.useful and correct encapsulation (explain why)
-        // De ringbuffer (m_buffer + m_writePos), het Hann-venster en de afgevlakte banden zijn private.
+        // De ringbuffer met samples, het Hann-venster en de afgevlakte banden zijn private.
         // Van buitenaf kan je enkel samples toevoegen (addSamples), resetten of de sample rate zetten,
-        // en setSampleRate() weigert waarden <= 0. Zo kan geen enkele andere klasse m_writePos buiten
-        // de buffer zetten of het venster overschrijven; de buffer blijft altijd in een geldige toestand.
+        // en setSampleRate() weigert waarden <= 0. Zo kan geen enkele andere klasse de grootte van
+        // de buffer of het venster veranderen: ze blijven altijd even lang als de FFT.
         int m_fftSize;
         int m_bandCount;
         int m_sampleRate = 48000;
         int m_hopSize;
         int m_samplesSinceLast = 0;
-        std::vector<float> m_buffer;   // ringbuffer van fftSize samples
-        std::size_t m_writePos = 0;
+        RingBuffer<float> m_buffer;    // de laatste fftSize samples
+        std::vector<float> m_frame;    // m_buffer in chronologische volgorde, telkens hergebruikt
         std::vector<float> m_window;   // Hann-venster
         QList<float> m_smoothed;
     };

@@ -20,7 +20,8 @@ namespace wavelab {
         const auto it = m_creators.find(name);
         if (it == m_creators.end())
             return nullptr;
-        return it->second();
+        const Creator &creator = it->second;
+        return creator();
     }
 
     void EffectFactory::registerEffect(const QString &name, Creator creator)

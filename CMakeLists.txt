@@ -27,3 +27,13 @@ qt_add_executable(AppSettingsTest tests/AppSettingsTest.cpp src/settings/AppSett
 target_include_directories(AppSettingsTest PRIVATE src)
 target_link_libraries(AppSettingsTest PRIVATE Qt6::Test)
 add_test(NAME AppSettingsTest COMMAND AppSettingsTest)
+
+qt_add_executable(RingBufferTest tests/RingBufferTest.cpp)
+target_include_directories(RingBufferTest PRIVATE src)
+target_link_libraries(RingBufferTest PRIVATE Qt6::Test)
+add_test(NAME RingBufferTest COMMAND RingBufferTest)
+
+qt_add_executable(ColorTest tests/ColorTest.cpp)
+target_include_directories(ColorTest PRIVATE src)
+target_link_libraries(ColorTest PRIVATE Qt6::Test)
+add_test(NAME ColorTest COMMAND ColorTest)
