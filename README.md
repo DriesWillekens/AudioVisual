@@ -95,7 +95,8 @@ C:\Qt\6.12.0\mingw_64\bin\windeployqt.exe .\build\AudioVisual.exe
 
 ## Unit tests
 
-De tests controleren de FFT, de frequentiebanden en het lezen en schrijven van de instellingen.
+De tests controleren de FFT, de frequentiebanden, de ringbuffer, het mengen van kleuren en het lezen
+en schrijven van de instellingen.
 Ze worden samen met het programma gebouwd. Voer ze uit na stap 3b, in hetzelfde PowerShell-venster:
 
 ```powershell
@@ -117,6 +118,19 @@ ctest --test-dir build --output-on-failure
 - **Foutmelding bij het linken: `cannot open output file AudioVisual.exe: Permission denied`:**
   het programma draait nog. Sluit het eerst en bouw opnieuw.
 
+## Bugtickets
+
+**Vereiste 55: 55.report a bug ticket on another project**
+
+- Project: [kingdom-td](https://github.com/Matteo757/kingdom-td), een tower defense-spel van Matteo757
+- Ticket: [Soldaten van barracks houden vijanden tegen terwijl ze nog ver weg zijn](https://github.com/Matteo757/kingdom-td/issues/3)
+
+Na het verplaatsen van de vlag van een barracks stoppen vijanden bij die vlag meteen, terwijl de
+soldaten er nog naartoe lopen. De oorzaak zit in `BarracksTower::update()`: de code vergelijkt de
+plaats van de vijand met die van de vlag in plaats van met die van de soldaat. Het ticket bevat de
+stappen om de bug na te spelen, het verwachte en het echte gedrag, de vermoedelijke oorzaak en de
+geteste versie.
+
 ## Projectstructuur
 
 ```
@@ -126,8 +140,8 @@ AudioVisual/
 ├── Docs/UML/                klassendiagram (.drawio + .png)
 ├── src/
 │   ├── audio/               AudioCapture (abstract), LoopbackCapture (miniaudio)
-│   ├── dsp/                 Fft, SpectrumAnalyzer
-│   ├── effects/             Effect, GeometryEffect, BarsEffect, RadialEffect, EffectFactory
+│   ├── dsp/                 Fft, RingBuffer, SpectrumAnalyzer
+│   ├── effects/             Effect, GeometryEffect, BarsEffect, RadialEffect, EffectFactory, Color
 │   ├── settings/            AppSettings (instellingen in een tekstbestand)
 │   ├── spotify/             SpotifyClient, Track (gepland)
 │   └── ui/                  MainWindow, VisualizerWidget

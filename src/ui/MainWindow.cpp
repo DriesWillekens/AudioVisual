@@ -19,6 +19,7 @@
 #include <exception>
 #include <filesystem>
 #include <memory>
+#include <string>
 
 namespace wavelab {
 
@@ -109,7 +110,13 @@ namespace wavelab {
         }
         resize(m_settings.windowWidth(), m_settings.windowHeight());
         // Bestaat het bewaarde effect niet meer, dan blijft het eerste effect geselecteerd
-        const int index = m_effectBox->findText(QString::fromStdString(m_settings.effectName()));
+        // Vereiste 38: 38.at least 4 useful const references for variables
+        // effectName is een andere naam voor de string in m_settings: geen kopie, en per ongeluk
+        // wijzigen kan niet. De andere: 'colors' in BarsEffect.cpp en RadialEffect.cpp (het gedeelde
+        // kleurenschema), 'creator' in EffectFactory.cpp (kopieert geen std::function) en 'error' in de
+        // catch-blokken van dit bestand (een kopie zou het echte type van de exception verliezen).
+        const std::string &effectName = m_settings.effectName();
+        const int index = m_effectBox->findText(QString::fromStdString(effectName));
         if (index >= 0)
             m_effectBox->setCurrentIndex(index);
     }
@@ -118,9 +125,12 @@ namespace wavelab {
     {
         try {
             const QSize size = isMaximized() ? normalGeometry().size() : this->size();
-            m_settings.setEffectName(m_effectBox->currentText().toStdString());
-            m_settings.setWindowSize(size.width(), size.height());
-            m_settings.save(settingsFile());
+            // Eerst op een kopie: gaat er iets mis, dan blijft m_settings ongewijzigd
+            AppSettings updated(m_settings);
+            updated.setEffectName(m_effectBox->currentText().toStdString());
+            updated.setWindowSize(size.width(), size.height());
+            updated.save(settingsFile());
+            m_settings = updated;
         } catch (const std::exception &error) {
             // Niet kunnen opslaan mag het afsluiten niet tegenhouden
             qWarning() << error.what();

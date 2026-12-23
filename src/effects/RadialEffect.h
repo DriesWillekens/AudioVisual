@@ -15,7 +15,7 @@ namespace wavelab {
 
     private:
         // Zet een punt in een vierkante ruimte om naar het scherm, zodat cirkels rond blijven
-        void addPoint(float x, float y, Color c);
+        void addPoint(float x, float y, const Color &color);
     };
 
 }

@@ -9,7 +9,7 @@ namespace wavelab {
     // BarsEffect "is een" GeometryEffect en erft daarvan de volledige OpenGL-code: shaders compileren,
     // VBO/VAO aanmaken, de vertices uploaden en tekenen. BarsEffect zelf bevat alleen buildGeometry(),
     // dat per band een rechthoek toevoegt. RadialEffect erft op dezelfde manier, zodat die
-    // OpenGL-code maar één keer bestaan in plaats van gekopieerd te worden in elk effect.
+    // OpenGL-code maar één keer bestaat in plaats van gekopieerd te worden in elk effect.
     class BarsEffect : public GeometryEffect
     {
     public:

@@ -18,14 +18,14 @@ namespace wavelab {
         return "Radial";
     }
 
-    void RadialEffect::addPoint(float x, float y, Color c)
+    void RadialEffect::addPoint(float x, float y, const Color &color)
     {
         // Breed venster: x samendrukken; hoog venster: y samendrukken
         const float a = aspect();
         if (a >= 1.0f)
-            addVertex(x / a, y, c);
+            addVertex(x / a, y, color);
         else
-            addVertex(x, y * a, c);
+            addVertex(x, y * a, color);
     }
 
     void RadialEffect::buildGeometry(const QList<float> &bands)
@@ -35,9 +35,7 @@ namespace wavelab {
             return;
 
         const float pi = std::acos(-1.0f);
-        const Color inner{0.10f, 0.20f, 0.55f};
-        const Color low{0.10f, 0.75f, 0.85f};
-        const Color high{0.95f, 0.25f, 0.60f};
+        const Palette &colors = palette();
 
         // 1. Middelste schijf, straal volgt de gemiddelde bas
         float bass = 0.0f;
@@ -47,8 +45,8 @@ namespace wavelab {
         bass /= static_cast<float>(bassCount);
 
         const float discRadius = kInnerRadius * (0.55f + 0.35f * bass);
-        const Color discCenter = mix(inner, low, bass);
-        const Color discEdge = mix(inner, high, bass * 0.6f);
+        const Color discCenter = mix(colors.base, colors.low, bass);
+        const Color discEdge = mix(colors.base, colors.high, bass * 0.6f);
         for (int s = 0; s < kDiscSegments; ++s) {
             const float a0 = 2.0f * pi * s / kDiscSegments;
             const float a1 = 2.0f * pi * (s + 1) / kDiscSegments;
@@ -75,15 +73,15 @@ namespace wavelab {
             const float px = -dy, py = dx;                           // loodrecht daarop
 
             const float w0 = r0 * halfWidth, w1 = r1 * halfWidth;
-            const Color top = mix(low, high, value);
+            const Color top = mix(colors.low, colors.high, value);
 
             const float ax = r0 * dx - w0 * px, ay = r0 * dy - w0 * py;  // binnen links
             const float bx = r0 * dx + w0 * px, by = r0 * dy + w0 * py;  // binnen rechts
             const float cx = r1 * dx + w1 * px, cy = r1 * dy + w1 * py;  // buiten rechts
             const float ex = r1 * dx - w1 * px, ey = r1 * dy - w1 * py;  // buiten links
 
-            addPoint(ax, ay, inner); addPoint(bx, by, inner); addPoint(cx, cy, top);
-            addPoint(ax, ay, inner); addPoint(cx, cy, top);   addPoint(ex, ey, top);
+            addPoint(ax, ay, colors.base); addPoint(bx, by, colors.base); addPoint(cx, cy, top);
+            addPoint(ax, ay, colors.base); addPoint(cx, cy, top);   addPoint(ex, ey, top);
         }
     }
 

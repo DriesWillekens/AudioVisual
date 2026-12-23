@@ -9,6 +9,10 @@ namespace wavelab {
     class AppSettings
     {
     public:
+        AppSettings() = default;
+        AppSettings(const AppSettings &other) = default;  // zie vereiste 23 in Color.h
+        AppSettings &operator=(const AppSettings &other) = default;
+
         const std::string &effectName() const;
         void setEffectName(const std::string &name);
 

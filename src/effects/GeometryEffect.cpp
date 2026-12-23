@@ -3,12 +3,11 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QDebug>
+#include <cstddef>
 
 namespace wavelab {
 
     namespace {
-        constexpr int kFloatsPerVertex = 5;   // x, y, r, g, b
-
         const char *kVertexShader = R"(
             #version 330 core
             layout(location = 0) in vec2 aPos;
@@ -48,10 +47,11 @@ namespace wavelab {
 
         m_program.bind();
         m_program.enableAttributeArray(0);
-        m_program.setAttributeBuffer(0, GL_FLOAT, 0, 2, kFloatsPerVertex * sizeof(float));
+        m_program.setAttributeBuffer(0, GL_FLOAT, offsetof(Vertex, x), 2, sizeof(Vertex));
         m_program.enableAttributeArray(1);
-        m_program.setAttributeBuffer(1, GL_FLOAT, 2 * sizeof(float), 3,
-                                     kFloatsPerVertex * sizeof(float));
+        // Qt normaliseert gehele getallen: 0..255 komt in de shader aan als 0.0..1.0
+        static_assert(sizeof(Color) == 3 && sizeof(Vertex) == 12, "onverwachte geheugenindeling");
+        m_program.setAttributeBuffer(1, GL_UNSIGNED_BYTE, offsetof(Vertex, color), 3, sizeof(Vertex));
         m_program.release();
 
         m_vao.release();
@@ -76,31 +76,35 @@ namespace wavelab {
             return;
 
         m_vbo.bind();
-        m_vbo.allocate(m_vertices.data(), static_cast<int>(m_vertices.size() * sizeof(float)));
+        m_vbo.allocate(m_vertices.data(), static_cast<int>(m_vertices.size() * sizeof(Vertex)));
         m_vbo.release();
 
         m_program.bind();
         m_vao.bind();
         QOpenGLContext::currentContext()->functions()->glDrawArrays(
-            GL_TRIANGLES, 0, static_cast<GLsizei>(m_vertices.size() / kFloatsPerVertex));
+            GL_TRIANGLES, 0, static_cast<GLsizei>(m_vertices.size()));
         m_vao.release();
         m_program.release();
     }
 
-    void GeometryEffect::addVertex(float x, float y, Color c)
+    const GeometryEffect::Palette &GeometryEffect::palette()
     {
-        m_vertices.insert(m_vertices.end(), {x, y, c.r, c.g, c.b});
+        static const Palette palette{Color(0x1A338C),   // donkerblauw
+                                     Color(0x1ABFD9),   // cyaan
+                                     Color(0xF24099)};  // magenta
+        return palette;
     }
 
-    void GeometryEffect::addQuad(float x0, float y0, float x1, float y1, Color bottom, Color top)
+    void GeometryEffect::addVertex(float x, float y, const Color &color)
+    {
+        m_vertices.push_back({x, y, color});
+    }
+
+    void GeometryEffect::addQuad(float x0, float y0, float x1, float y1,
+                                 const Color &bottom, const Color &top)
     {
         addVertex(x0, y0, bottom); addVertex(x1, y0, bottom); addVertex(x1, y1, top);
         addVertex(x0, y0, bottom); addVertex(x1, y1, top);    addVertex(x0, y1, top);
-    }
-
-    GeometryEffect::Color GeometryEffect::mix(Color a, Color b, float t)
-    {
-        return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
     }
 
 }
