@@ -14,6 +14,7 @@ animatie. Je kiest tijdens het afspelen tussen verschillende effecten.
   - **Bars**: klassieke spectrumbalken
   - **Radial**: spaken rond een cirkel met een schijf die meepulseert met de bas
 - Volumemeter
+- Het gekozen effect en de venstergrootte worden bewaard voor de volgende keer
 
 ## UML
 
@@ -92,6 +93,15 @@ Wil je de `.exe` starten op een pc zonder Qt, verzamel dan eerst de Qt-dll's naa
 C:\Qt\6.12.0\mingw_64\bin\windeployqt.exe .\build\AudioVisual.exe
 ```
 
+## Unit tests
+
+De tests controleren de FFT, de frequentiebanden en het lezen en schrijven van de instellingen.
+Ze worden samen met het programma gebouwd. Voer ze uit na stap 3b, in hetzelfde PowerShell-venster:
+
+```powershell
+ctest --test-dir build --output-on-failure
+```
+
 ## Gebruik
 
 1. Speel muziek af op je pc via de standaard luidsprekers of hoofdtelefoon.
@@ -118,8 +128,10 @@ AudioVisual/
 │   ├── audio/               AudioCapture (abstract), LoopbackCapture (miniaudio)
 │   ├── dsp/                 Fft, SpectrumAnalyzer
 │   ├── effects/             Effect, GeometryEffect, BarsEffect, RadialEffect, EffectFactory
+│   ├── settings/            AppSettings (instellingen in een tekstbestand)
 │   ├── spotify/             SpotifyClient, Track (gepland)
 │   └── ui/                  MainWindow, VisualizerWidget
+├── tests/                   unit tests (Qt Test)
 └── third_party/miniaudio/   externe library (header-only)
 ```
 
