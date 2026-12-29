@@ -59,7 +59,7 @@ namespace wavelab {
         m_samplesSinceLast += static_cast<int>(samples.size());
         if (m_samplesSinceLast < m_hopSize)
             return;
-        m_samplesSinceLast = 0;
+        m_samplesSinceLast %= m_hopSize;  // keep the remainder so the hop stays 512 samples on average
 
         m_buffer.copyTo(m_frame);
         const QList<float> bands = computeBands(m_frame);
