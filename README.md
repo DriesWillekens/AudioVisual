@@ -28,10 +28,10 @@ animatie. Je kiest tijdens het afspelen tussen verschillende effecten.
 
 Het klassendiagram toont alle klassen die nu in de code staan, met hun attributen, methodes
 (parameters en returntypes), zichtbaarheid en onderlinge relaties (overerving, compositie en
-afhankelijkheden). Klassen en relaties die nog gepland zijn (SpectrumAnalyzerTest voor de unit
-tests, EffectDecorator om effecten te stapelen en de koppeling met Spotify) staan grijs en
-gestippeld. Notities in het diagram leggen de gegevensstroom via signals/slots en het eigendom
-van de objecten uit.
+afhankelijkheden). Ook de koppeling met Spotify, de thema's, de instellingen en de unit tests staan
+erin. Wat nog gepland is (EffectDecorator, om effecten te stapelen) staat grijs en gestippeld.
+Notities in het diagram leggen de gegevensstroom via signals/slots, de threads en het eigendom van
+de objecten uit.
 
 ![UML-klassendiagram van WaveLab](Docs/UML/AudioVisual-uml.png)
 
